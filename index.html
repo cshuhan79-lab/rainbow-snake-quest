@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Rainbow Snake Math Quest</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+:root{--bg0:#071a10;--bg1:#123b25;--panel:#fff8df;--panel2:#fff0bd;--gold:#ffd84d;--gold2:#ffb820;--orange:#ff8c42;--green:#5ecb3b;--pink:#ff5c8a;--blue:#4ecaff;--red:#ef4444;--text:#3d2210;--muted:#815735;--shadow:#6a4020}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 20% 10%,#1d5a38,var(--bg0) 70%);display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif;color:var(--text)}
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}.dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#8df5bd;box-shadow:0 0 10px #8df5bd;animation:float 7s ease-in-out infinite}.star{position:absolute;width:2px;height:2px;border-radius:50%;background:white;opacity:.55;animation:tw 3s ease-in-out infinite}@keyframes float{50%{transform:translate(var(--x),var(--y));opacity:.9}}@keyframes tw{50%{opacity:.1}}
+.app{position:relative;z-index:2;width:min(1120px,100vw);padding:10px}.screen{display:none}.screen.active{display:block;animation:in .3s ease}@keyframes in{from{opacity:0;transform:scale(.98) translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:3px solid #f5d87a;border-radius:36px;box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.35) inset;padding:clamp(18px,3.5vw,38px)}
+.cover{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;min-height:clamp(530px,76vh,680px)}.title{font-family:'Fredoka One',cursive;font-size:clamp(42px,6vw,76px);line-height:.92;background:linear-gradient(135deg,#ffe566,#ff9c2b,#ff5c8a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(3px 5px 0 rgba(100,30,0,.25));margin-bottom:16px}.subtitle{font-size:17px;line-height:1.65;font-weight:800;color:#6b4020;margin-bottom:16px;max-width:520px}.onboard{background:#fffde8;border-radius:24px;padding:16px 18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.07);font-weight:800;line-height:1.65;color:#74471f;margin-bottom:18px}.onboard h3{font-family:'Fredoka One';font-size:20px;color:#7a3c18;margin-bottom:6px}.btnrow{display:flex;flex-wrap:wrap;gap:12px}.btn{border:none;border-radius:999px;padding:11px 22px;font-family:Nunito,sans-serif;font-size:16px;font-weight:900;cursor:pointer;transition:.08s;display:inline-flex;align-items:center;gap:7px}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.btn:active{transform:translateY(3px)}.gold{background:var(--gold);color:#3d2210;box-shadow:0 6px 0 #b87a10}.gold:active{box-shadow:0 2px 0 #b87a10}.green{background:var(--green);color:#0d2b0a;box-shadow:0 6px 0 #2e8a1e}.green:active{box-shadow:0 2px 0 #2e8a1e}.peach{background:#ffd3a5;color:#6b2e0a;box-shadow:0 6px 0 #c46030}.peach:active{box-shadow:0 2px 0 #c46030}
+.preview{background:linear-gradient(145deg,#fff6d0,#ffeaa0);border-radius:30px;padding:18px;border:3px solid #f5d87a;box-shadow:0 12px 0 var(--shadow),0 20px 40px rgba(0,0,0,.35)}.mini{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;aspect-ratio:1;background:#172412;border-radius:20px;padding:10px;margin-bottom:14px}.cell{border-radius:5px;background:#7bbf7e}.snake{background:#5ecb3b;box-shadow:0 0 8px rgba(94,203,59,.7)}.apple{background:#ff5c8a;box-shadow:0 0 8px rgba(255,92,138,.7);animation:pulse 1s infinite}.rock{background:#ffd84d}@keyframes pulse{50%{transform:scale(1.15)}}.preview h3{font-family:'Fredoka One';font-size:21px;color:#7a3c18;margin-bottom:6px}.preview p{font-weight:800;color:#7a5030;line-height:1.55;font-size:14px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(135deg,#fff6d0,#ffeaa0);border:2px solid #f5d060;border-radius:28px;padding:10px 14px;margin-bottom:14px;box-shadow:0 6px 0 #c49030}.chip{background:#fffde8;border-radius:999px;min-width:86px;text-align:center;padding:5px 12px;box-shadow:0 3px 0 #b8902a}.chip label{display:block;font-size:11px;color:#9a7030;font-weight:900;letter-spacing:.3px}.chip .v{font-size:25px;line-height:1;font-weight:900;color:var(--orange)}.question{flex:1;min-width:260px;text-align:center;background:#fffde8;border-radius:999px;padding:8px 16px;box-shadow:inset 0 2px 5px rgba(0,0,0,.06),0 3px 0 #b8902a}.question small{display:block;font-weight:900;font-size:12px;color:#9a7030}.question .eq{font-family:'Fredoka One';font-size:clamp(24px,3vw,38px);color:#7a3c18;letter-spacing:.5px}.feedback{font-size:13px;font-weight:900;color:#8a6020;margin-top:2px}.play{display:grid;grid-template-columns:500px 1fr;gap:18px;align-items:start}.canvaswrap{background:#162010;border-radius:34px;padding:10px;box-shadow:0 14px 0 #4a3018,0 0 0 2px #f0d870 inset}#gc{display:block;border-radius:24px;box-shadow:0 0 0 2px #ffe880,0 6px 18px rgba(0,0,0,.65)}.side{background:linear-gradient(145deg,#fff6d0,#ffeaa0);border:2px solid #f5d060;border-radius:30px;padding:18px;box-shadow:0 8px 0 #c49030}.side h2{font-family:'Fredoka One';font-size:22px;color:#7a3c18;margin-bottom:7px}.side p{font-size:14px;font-weight:800;color:#815735;line-height:1.55;margin-bottom:10px}.box{background:#fffde8;border-radius:20px;padding:12px 14px;font-weight:900;line-height:1.55;color:#7a4a20;margin-bottom:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.06)}.rules{display:grid;gap:6px;margin:12px 0}.rule{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #d8aa60;padding-bottom:5px;font-size:13px;font-weight:800;color:#7a5030}.rule strong{color:#a04820}.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:4px;width:max-content;margin:12px auto 0}.dp{background:#fff8d0;border:2px solid #d8b050;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;box-shadow:0 4px 0 #b08030;touch-action:manipulation}.tips{text-align:center;margin-top:12px;background:rgba(8,28,14,.65);border-radius:999px;padding:6px 14px;color:#c0e0b0;font-size:12px;font-weight:800}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,20,10,.88);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.overlay.hidden{display:none}.modal{width:min(580px,92vw);background:linear-gradient(145deg,#fffaed,#fff3d0);border-radius:38px;padding:30px 36px;text-align:center;border:3px solid #f5d87a;box-shadow:0 22px 0 #5a3010,0 35px 65px rgba(0,0,0,.5)}.modal h2{font-family:'Fredoka One';font-size:34px;color:#7a3c18;margin-bottom:8px}.modal p{font-weight:800;line-height:1.65;color:#815735;margin-bottom:18px}.bars{display:flex;gap:6px;height:44px;align-items:flex-end;justify-content:center;margin:10px 0 20px}.bar{width:8px;border-radius:4px;background:linear-gradient(180deg,var(--orange),var(--pink));animation:wave .55s ease-in-out infinite alternate}.bar:nth-child(2n){animation-duration:.4s}.bar:nth-child(3n){animation-duration:.7s}@keyframes wave{from{height:8px}to{height:40px}}
+.endwrap{display:grid;place-items:center;min-height:clamp(530px,76vh,680px)}.endcard{width:min(700px,100%);text-align:center}.endcard h1{font-family:'Fredoka One';font-size:clamp(44px,7vw,70px);background:linear-gradient(135deg,#ff9c2b,#ff5c8a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(2px 3px 0 rgba(180,60,0,.22));margin-bottom:8px}.endcard p{font-weight:800;color:#7a4a20;line-height:1.65;margin-bottom:8px}.final{font-size:50px;font-weight:900;color:var(--orange);text-shadow:2px 2px 0 #fff0a0;margin:10px 0}.statrow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}.stat{background:#fffde8;border:2px solid #f5d060;border-radius:999px;padding:7px 16px;box-shadow:0 3px 0 #c49030;font-weight:900;color:#7a4a20}.toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.75);z-index:80;background:linear-gradient(135deg,#ffe57a,#ffb347);border-radius:999px;padding:12px 30px;font-family:'Fredoka One';font-size:28px;color:#7a3210;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1) forwards}@keyframes pop{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:970px){.cover,.play{grid-template-columns:1fr}.canvaswrap{width:min(500px,100%);margin:auto}}@media(max-width:560px){.card{border-radius:24px}.title{font-size:40px}.topbar{border-radius:22px}.chip .v{font-size:20px}#gc{width:100%;height:auto}.canvaswrap{padding:7px}.side{border-radius:24px}}
+
+/* === V2 focused game UI improvements === */
+.subtitle{max-width:560px;font-size:18px;margin-bottom:22px}
+.cover .onboard{display:none}
+.cover .title::after{content:'Math Puzzle Adventure';display:block;font-family:Nunito,sans-serif;font-size:16px;letter-spacing:.08em;-webkit-text-fill-color:#7a4a20;color:#7a4a20;margin-top:14px;text-transform:uppercase;filter:none}
+.preview{position:relative;overflow:hidden}.preview::before{content:'🍎';position:absolute;right:18px;top:10px;font-size:44px;animation:bob 1.8s ease-in-out infinite}.preview::after{content:'?';position:absolute;left:18px;top:8px;font-family:'Fredoka One';font-size:42px;color:rgba(255,92,138,.35);animation:bob 2.2s ease-in-out infinite reverse}@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+#game .card{padding:12px!important}
+.topbar{display:grid;grid-template-columns:repeat(4,86px) 1fr;grid-template-areas:'q q q q q' 'score puzzle level time hint';gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:24px}
+.topbar .chip:nth-child(1){grid-area:score}.topbar .chip:nth-child(2){grid-area:puzzle}.topbar .chip:nth-child(3){grid-area:level}.topbar .chip:nth-child(4){grid-area:time}
+.question{grid-area:q;min-width:0;border-radius:24px;padding:10px 20px;background:linear-gradient(135deg,#fffefa,#fff1bd);border:3px solid #ffd84d;box-shadow:0 5px 0 #b8902a,inset 0 2px 5px rgba(0,0,0,.04)}
+.question small{font-size:13px;color:#8a4a20}.question .eq{font-size:clamp(42px,6vw,72px);line-height:1.05;color:#5d2e12;text-shadow:2px 3px 0 #ffe28a}.feedback{font-size:15px;color:#92521a}
+.chip{min-width:80px;padding:4px 10px}.chip label{font-size:10px}.chip .v{font-size:22px}
+.play{grid-template-columns:560px minmax(230px,1fr);gap:14px;align-items:start;justify-content:center}.canvaswrap{border-radius:38px;padding:12px;box-shadow:0 16px 0 #4a3018,0 0 0 3px #f0d870 inset,0 0 40px rgba(94,203,59,.18)}#gc{width:560px;height:560px;border-radius:26px}.side{padding:14px;border-radius:26px}.side h2{font-size:20px}.side p{font-size:12px;margin-bottom:8px}.box{font-size:13px;padding:10px 12px;margin-bottom:9px}.rules{gap:4px;margin:8px 0}.rule{font-size:11px;padding-bottom:4px}.side .btn{font-size:13px;padding:8px 14px}.dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);margin-top:10px}.tips{font-size:11px;margin-top:8px}
+.how-list{display:grid;gap:10px;margin:16px 0 18px;text-align:left}.how-step{background:#fffde8;border-radius:18px;padding:12px 14px;font-weight:900;color:#74471f;box-shadow:inset 0 2px 5px rgba(0,0,0,.06);display:flex;gap:10px;align-items:flex-start}.how-step b{color:#a04820}.modal .mini-equation{font-family:'Fredoka One';font-size:34px;color:#7a3c18;background:#fffde8;border:3px solid #ffd84d;border-radius:22px;padding:8px 18px;margin:12px auto;width:max-content;box-shadow:0 5px 0 #b8902a}.modal .apple-row{font-size:34px;letter-spacing:8px;margin:8px 0 4px;animation:pulse 1.2s ease-in-out infinite}
+@media(max-width:1060px){.play{grid-template-columns:1fr}.canvaswrap{width:min(584px,100%);margin:auto}#gc{width:100%;height:auto}.topbar{grid-template-columns:repeat(4,1fr);grid-template-areas:'q q q q' 'score puzzle level time'}}
+@media(max-width:560px){.question .eq{font-size:40px}.topbar{grid-template-columns:repeat(2,1fr);grid-template-areas:'q q' 'score puzzle' 'level time'}.chip{min-width:0}.modal{padding:24px 20px}.modal h2{font-size:28px}}
+
+
+/* === V4 requested fixes: clearer numbers, bigger status, focused game layout === */
+#game .card{padding:10px!important;max-width:1040px;margin:auto}
+.topbar{grid-template-columns:repeat(4,128px) 1fr;grid-template-areas:'score puzzle level time q';align-items:stretch;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:30px;background:linear-gradient(135deg,#ffe27a,#ffbe45);box-shadow:0 9px 0 #9b5a12,0 0 0 3px #fff3a0 inset}
+.topbar .chip{min-width:0;padding:9px 12px;border-radius:22px;background:linear-gradient(145deg,#fffefa,#fff0b8);border:2px solid #fff3a0;box-shadow:0 5px 0 #a76a16,0 0 12px rgba(255,255,255,.35) inset;transform:rotate(-.5deg)}
+.topbar .chip:nth-child(2){transform:rotate(.5deg)}.topbar .chip:nth-child(3){transform:rotate(-.3deg)}.topbar .chip:nth-child(4){transform:rotate(.4deg)}
+.topbar .chip label{font-size:13px;letter-spacing:.04em;color:#79400f;text-transform:uppercase}.topbar .chip .v{font-family:'Fredoka One',cursive;font-size:34px;line-height:1.05;color:#ff6b2c;text-shadow:2px 3px 0 #ffe68b}
+.question{border-radius:28px;padding:10px 22px;background:linear-gradient(145deg,#fffefa,#fff5ca);border:4px solid #ff8c42;box-shadow:0 7px 0 #9b4b14,inset 0 3px 8px rgba(255,255,255,.65)}
+.question small{font-size:14px;color:#79400f;letter-spacing:.08em}.question .eq{font-size:clamp(50px,5.8vw,78px);line-height:1;color:#51240b;text-shadow:3px 4px 0 #ffe67a}.feedback{font-size:14px;color:#7a4a20}
+.play{display:block}.game-stage{width:min(660px,100%);margin:0 auto}.canvaswrap{width:644px;max-width:100%;margin:0 auto;border-radius:42px;padding:12px;background:#162010;box-shadow:0 18px 0 #3f2410,0 0 0 4px #f0d870 inset,0 0 55px rgba(94,203,59,.2)}#gc{width:620px;height:620px;max-width:100%;border-radius:30px}
+.game-status{width:min(644px,100%);margin:12px auto 0;background:linear-gradient(135deg,#fffefa,#ffeaa0);border:3px solid #f5d060;border-radius:24px;padding:9px 16px;text-align:center;font-weight:900;color:#71400f;box-shadow:0 5px 0 #a76a16;font-size:16px}.game-status.good{background:linear-gradient(135deg,#e9ffcf,#a7f16a)}.game-status.bad{background:linear-gradient(135deg,#ffe0e0,#ffa0a0)}
+.game-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;width:min(644px,100%);margin:12px auto 0}.game-controls .btn{font-size:15px;padding:10px 20px}.tips{width:min(644px,100%);margin:10px auto 0}.dpad{margin:12px auto 0}.side{display:none!important}
+.modal{width:min(680px,94vw)}.how-list{grid-template-columns:1fr 1fr}.how-step{min-height:72px}.how-step.full{grid-column:1/-1}.modal .apple-row{letter-spacing:4px;line-height:1.35}
+@media(max-width:1060px){.topbar{grid-template-columns:repeat(4,1fr);grid-template-areas:'q q q q' 'score puzzle level time'}.question .eq{font-size:clamp(44px,8vw,70px)}.canvaswrap{width:min(644px,100%)}#gc{width:100%;height:auto}.how-list{grid-template-columns:1fr}}
+@media(max-width:560px){.topbar{grid-template-columns:repeat(2,1fr);grid-template-areas:'q q' 'score puzzle' 'level time';gap:8px}.topbar .chip .v{font-size:28px}.topbar .chip label{font-size:11px}.question .eq{font-size:38px}.game-status{font-size:14px}.game-controls .btn{font-size:13px;padding:9px 14px}}
+
+
+
+/* === V5 layout fix: no clipping + clearer game focus === */
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;}
+body{align-items:flex-start;justify-content:center;padding:14px 8px 28px;}
+.app{width:min(1120px,100%);padding:0 8px;}
+#game .card{max-width:1000px;margin:0 auto;padding:10px 12px 18px!important;}
+.topbar{
+  display:grid!important;
+  grid-template-columns:repeat(4,1fr)!important;
+  grid-template-areas:'q q q q' 'score puzzle level time'!important;
+  gap:10px!important;
+  padding:10px 12px 12px!important;
+  margin-bottom:10px!important;
+  border-radius:28px!important;
+}
+.question{grid-area:q!important;min-width:0!important;padding:10px 18px 12px!important;border-radius:26px!important;}
+.question small{font-size:13px!important;letter-spacing:.12em!important;}
+.question .eq{font-size:clamp(42px,5.4vw,66px)!important;line-height:.98!important;}
+.feedback{font-size:13px!important;margin-top:3px!important;}
+.topbar .chip{padding:8px 10px!important;border-radius:20px!important;}
+.topbar .chip label{font-size:12px!important;}
+.topbar .chip .v{font-size:clamp(26px,3.1vw,36px)!important;}
+.game-stage{width:min(604px,100%)!important;margin:0 auto!important;}
+.canvaswrap{width:min(584px,100%)!important;padding:10px!important;border-radius:36px!important;box-shadow:0 14px 0 #3f2410,0 0 0 4px #f0d870 inset,0 0 42px rgba(94,203,59,.18)!important;}
+#gc{width:100%!important;height:auto!important;border-radius:26px!important;display:block!important;}
+.game-status{width:min(584px,100%)!important;margin:10px auto 0!important;padding:8px 14px!important;font-size:15px!important;border-radius:22px!important;}
+.dpad{grid-template-columns:repeat(3,40px)!important;grid-template-rows:repeat(3,40px)!important;gap:4px!important;margin:10px auto 0!important;}
+.dp{font-size:17px!important;border-radius:10px!important;}
+.game-controls{width:min(584px,100%)!important;margin:10px auto 0!important;}
+.game-controls .btn{font-size:14px!important;padding:9px 18px!important;}
+.tips{width:min(584px,100%)!important;margin:8px auto 0!important;font-size:11px!important;padding:5px 12px!important;}
+@media(max-width:700px){
+  body{padding:8px 4px 24px;}
+  .topbar{grid-template-columns:repeat(2,1fr)!important;grid-template-areas:'q q' 'score puzzle' 'level time'!important;}
+  .question .eq{font-size:38px!important;}
+  .topbar .chip .v{font-size:26px!important;}
+}
+
+
+/* === V6 one-screen game layout: no vertical scrolling, compact controls === */
+html,body{height:100vh!important;min-height:100vh!important;overflow:hidden!important;}
+body{align-items:center!important;justify-content:center!important;padding:6px!important;}
+.app{height:100vh!important;max-height:100vh!important;width:min(1080px,100%)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:4px!important;}
+.screen{width:100%!important;}
+#game .card{
+  height:min(96vh,820px)!important;
+  max-width:900px!important;
+  padding:8px 12px 10px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  overflow:hidden!important;
+  border-radius:28px!important;
+}
+.topbar{
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(4,1fr)!important;
+  grid-template-areas:'q q q q' 'score puzzle level time'!important;
+  gap:7px!important;
+  padding:7px 10px 9px!important;
+  margin-bottom:8px!important;
+  border-radius:22px!important;
+  box-shadow:0 6px 0 #9b5a12,0 0 0 3px #fff3a0 inset!important;
+}
+.question{padding:6px 14px 8px!important;border-radius:20px!important;border-width:3px!important;box-shadow:0 4px 0 #9b4b14,inset 0 2px 6px rgba(255,255,255,.65)!important;}
+.question small{font-size:11px!important;}
+.question .eq{font-size:clamp(34px,4.6vw,52px)!important;line-height:.95!important;}
+.feedback{font-size:12px!important;margin-top:1px!important;}
+.topbar .chip{padding:5px 8px!important;border-radius:16px!important;box-shadow:0 4px 0 #a76a16,0 0 10px rgba(255,255,255,.35) inset!important;}
+.topbar .chip label{font-size:10px!important;}
+.topbar .chip .v{font-size:clamp(22px,2.6vw,30px)!important;}
+.play{flex:1 1 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;}
+.game-stage{
+  height:100%!important;
+  width:min(560px,100%)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-height:0!important;
+}
+.canvaswrap{
+  width:min(520px,100%)!important;
+  padding:8px!important;
+  border-radius:30px!important;
+  box-shadow:0 10px 0 #3f2410,0 0 0 3px #f0d870 inset,0 0 36px rgba(94,203,59,.18)!important;
+  flex:0 1 auto!important;
+}
+#gc{width:100%!important;height:auto!important;border-radius:22px!important;}
+.game-status{
+  width:min(520px,100%)!important;
+  margin:8px auto 0!important;
+  padding:6px 12px!important;
+  font-size:13px!important;
+  border-radius:18px!important;
+  box-shadow:0 4px 0 #a76a16!important;
+}
+/* Desktop: hide large D-pad to keep everything on one page. Keyboard/WASD still work. */
+.dpad{display:none!important;}
+.game-controls{
+  width:min(520px,100%)!important;
+  margin:8px auto 0!important;
+  gap:8px!important;
+  flex-wrap:nowrap!important;
+}
+.game-controls .btn{font-size:13px!important;padding:8px 16px!important;box-shadow:0 4px 0 #2e8a1e;}
+.game-controls .peach{box-shadow:0 4px 0 #c46030!important;}
+.tips{width:min(520px,100%)!important;margin:6px auto 0!important;font-size:10px!important;padding:4px 10px!important;}
+/* Keep cover/end screens centered and not clipped */
+#cover .card,#end .card{max-height:96vh!important;overflow:hidden!important;}
+@media(max-height:760px){
+  #game .card{height:98vh!important;padding:6px 10px 8px!important;}
+  .question .eq{font-size:clamp(30px,4.1vw,44px)!important;}
+  .topbar .chip .v{font-size:22px!important;}
+  .canvaswrap{width:min(470px,100%)!important;padding:7px!important;}
+  .game-status{width:min(470px,100%)!important;font-size:12px!important;margin-top:6px!important;padding:5px 10px!important;}
+  .game-controls{width:min(470px,100%)!important;margin-top:6px!important;}
+  .game-controls .btn{font-size:12px!important;padding:7px 13px!important;}
+  .tips{display:none!important;}
+}
+@media(max-width:720px){
+  html,body{overflow:auto!important;height:auto!important;}
+  body{align-items:flex-start!important;padding:8px 4px 24px!important;}
+  .app{height:auto!important;max-height:none!important;display:block!important;padding:0 4px!important;}
+  #game .card{height:auto!important;overflow:visible!important;}
+  .dpad{display:grid!important;grid-template-columns:repeat(3,38px)!important;grid-template-rows:repeat(3,38px)!important;}
+  .game-controls{flex-wrap:wrap!important;}
+}
+
+
+/* === Story intro overlay: lightweight narrative animation === */
+.story-modal{width:min(760px,94vw);min-height:520px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 15%,#fff9d1,#ffeaa0 42%,#ffc36a 100%);border-radius:42px;padding:34px;text-align:center;border:4px solid #ffe66d;box-shadow:0 24px 0 #5a3010,0 36px 70px rgba(0,0,0,.55)}
+.story-world{position:relative;height:300px;border-radius:32px;background:linear-gradient(180deg,#9be7ff 0%,#c7ffd1 45%,#69c96d 46%,#3f9b42 100%);overflow:hidden;box-shadow:inset 0 0 0 4px rgba(255,255,255,.38),0 10px 22px rgba(0,0,0,.18);margin-bottom:20px}
+.story-sun{position:absolute;right:44px;top:32px;width:66px;height:66px;border-radius:50%;background:#ffe66d;box-shadow:0 0 34px #fff099;animation:storyPulse 1.8s ease-in-out infinite}
+.story-cloud{position:absolute;left:58px;top:46px;width:96px;height:32px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:30px -12px 0 4px rgba(255,255,255,.85),58px 0 0 rgba(255,255,255,.85);animation:cloudDrift 8s ease-in-out infinite alternate}
+.story-tree{position:absolute;bottom:48px;width:54px;height:90px}.story-tree::before{content:'';position:absolute;left:22px;bottom:0;width:14px;height:52px;background:#8b5a2b;border-radius:8px}.story-tree::after{content:'';position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;background:#2fb45b;box-shadow:8px 18px 0 #238f47,-10px 18px 0 #37c66b}.tree1{left:42px}.tree2{right:52px;transform:scale(1.1)}
+.story-apple{position:absolute;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb7c9,#ff4d7f 58%,#c51648);display:flex;align-items:center;justify-content:center;font-family:'Fredoka One';font-size:22px;color:#fffde8;text-shadow:1px 2px 0 #81213c;box-shadow:0 0 22px rgba(255,92,138,.85);animation:appleGlow 1.1s ease-in-out infinite alternate}.story-apple::after{content:'';position:absolute;right:10px;top:-7px;width:18px;height:12px;background:#2e9c20;border-radius:100% 0 100% 0;transform:rotate(20deg)}.a1{left:206px;top:110px}.a2{left:330px;top:76px;animation-delay:.2s}.a3{left:455px;top:128px;animation-delay:.4s}
+.story-snake{position:absolute;left:70px;bottom:54px;width:190px;height:38px;animation:snakeQuest 5.2s ease-in-out infinite}.story-seg{position:absolute;top:0;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#5ecb3b,#21a3ff);box-shadow:0 5px 0 rgba(0,0,0,.14)}.story-seg:nth-child(1){left:0;background:linear-gradient(135deg,#ff5c8a,#ffb820)}.story-seg:nth-child(2){left:32px;background:linear-gradient(135deg,#ffd84d,#5ecb3b)}.story-seg:nth-child(3){left:64px;background:linear-gradient(135deg,#5ecb3b,#4ecaff)}.story-seg:nth-child(4){left:96px;background:linear-gradient(135deg,#4ecaff,#9b5cff)}.story-eye{position:absolute;left:23px;top:8px;width:7px;height:7px;background:white;border-radius:50%;box-shadow:-12px 0 0 white}.story-eye::after{content:'';position:absolute;left:2px;top:2px;width:3px;height:3px;background:#2a1208;border-radius:50%;box-shadow:-12px 0 0 #2a1208}
+.story-copy h2{font-family:'Fredoka One';font-size:clamp(30px,4vw,42px);color:#7a3c18;margin-bottom:8px}.story-copy p{font-size:17px;font-weight:900;line-height:1.55;color:#704019;min-height:54px}.story-progress{display:flex;justify-content:center;gap:8px;margin:18px 0 20px}.story-dot{width:10px;height:10px;border-radius:50%;background:#d69a38;opacity:.35}.story-dot.active{opacity:1;background:#ff5c8a;box-shadow:0 0 10px #ff5c8a}.story-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+@keyframes storyPulse{50%{transform:scale(1.08);box-shadow:0 0 50px #fff099}}@keyframes cloudDrift{to{transform:translateX(40px)}}@keyframes appleGlow{to{transform:translateY(-8px) scale(1.06);box-shadow:0 0 34px rgba(255,92,138,1)}}@keyframes snakeQuest{0%{transform:translateX(0)}42%{transform:translateX(245px)}65%{transform:translateX(245px) scale(1.08)}100%{transform:translateX(0)}}
+@media(max-width:700px){.story-modal{padding:22px;min-height:auto}.story-world{height:240px}.a1{left:150px}.a2{left:260px}.a3{left:370px}.story-snake{left:38px;transform:scale(.85);transform-origin:left bottom}.story-copy p{font-size:15px}.story-cloud{left:32px}.tree2{right:22px}}
+
+/* === Final revision: manual story steps + floating help icon === */
+.help-fab{position:fixed;right:18px;top:18px;z-index:45;width:54px;height:54px;border:none;border-radius:50%;background:linear-gradient(135deg,#fffefa,#ffd84d);color:#6b2e0a;font-family:'Fredoka One',cursive;font-size:26px;box-shadow:0 6px 0 #a76a16,0 12px 24px rgba(0,0,0,.28);cursor:pointer;border:3px solid #fff3a0}
+.help-fab:hover{transform:translateY(-2px);filter:brightness(1.05)}.help-fab:active{transform:translateY(3px);box-shadow:0 3px 0 #a76a16}
+.story-actions #storyNextBtn{min-width:150px;justify-content:center}.story-note{font-size:12px!important;color:#8a6020!important;min-height:auto!important;margin-top:6px!important}
+.how-list.detailed{grid-template-columns:1fr!important;text-align:left}.how-list.detailed .how-step{min-height:auto}.how-list.detailed .how-step span{line-height:1.5}.how-list.detailed .how-step small{display:block;margin-top:4px;color:#8a6020;font-weight:800}
+@media(max-width:700px){.help-fab{right:10px;top:10px;width:48px;height:48px;font-size:23px}}
+
+/* === V7 How-to popup size + close button + slower speed support === */
+.close-x{position:absolute;right:18px;top:16px;width:38px;height:38px;border:none;border-radius:50%;background:#fff8d0;color:#7a3c18;font-family:'Fredoka One',cursive;font-size:22px;box-shadow:0 4px 0 #b8902a;cursor:pointer;border:2px solid #ffd84d;z-index:3}
+.close-x:hover{transform:translateY(-2px);filter:brightness(1.05)}.close-x:active{transform:translateY(2px);box-shadow:0 2px 0 #b8902a}
+.how-modal{position:relative;width:min(760px,92vw)!important;max-height:86vh!important;padding:24px 30px 22px!important;overflow-y:auto!important;text-align:center!important;border-radius:30px!important;scrollbar-width:thin}
+.how-modal h2{font-size:clamp(26px,3vw,34px)!important;margin-bottom:8px!important}.how-modal .mini-equation{font-size:26px!important;padding:5px 14px!important;margin:6px auto!important;border-radius:18px!important}.how-modal .apple-row{font-size:28px!important;letter-spacing:3px!important;margin:4px 0 10px!important}
+.how-list.detailed{gap:8px!important;margin:10px 0 14px!important}.how-list.detailed .how-step{padding:10px 12px!important;border-radius:16px!important;font-size:14px!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.05)!important}.how-list.detailed .how-step small{font-size:12px!important;margin-top:2px!important;line-height:1.35!important}.how-modal .btn{padding:9px 18px!important;font-size:14px!important}
+@media(max-height:780px){.how-modal{max-height:84vh!important;padding:18px 24px!important}.how-list.detailed .how-step{font-size:13px!important;padding:8px 10px!important}.how-list.detailed .how-step small{font-size:11px!important}.how-modal .apple-row{font-size:24px!important}.how-modal .mini-equation{font-size:23px!important}.how-modal h2{font-size:28px!important}}
+@media(max-width:560px){.how-modal{width:94vw!important;padding:18px 16px 20px!important}.close-x{right:12px;top:12px;width:34px;height:34px;font-size:20px}.how-list.detailed .how-step{font-size:13px!important}}
+
+
+/* === V8 Lives system + cleaner story/how-to controls === */
+.preview::after{content:none!important;}
+.topbar .chip:nth-child(5){grid-area:lives;transform:rotate(-.4deg)}
+@media(min-width:721px){
+  .topbar{grid-template-columns:repeat(5,1fr)!important;grid-template-areas:'q q q q q' 'score puzzle level time lives'!important;}
+}
+@media(max-width:720px){
+  .topbar{grid-template-columns:repeat(2,1fr)!important;grid-template-areas:'q q' 'score puzzle' 'level time' 'lives lives'!important;}
+}
+.how-modal{padding-bottom:24px!important;}
+.how-modal .close-x{position:sticky;float:right;top:0;}
+.story-actions #storyNextBtn{min-width:132px;}
+
+
+/* === V8 floating in-game controls: always visible on game screen === */
+#game .game-controls{
+  position:fixed!important;
+  right:24px!important;
+  bottom:24px!important;
+  width:auto!important;
+  margin:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:10px!important;
+  z-index:70!important;
+}
+#game .game-controls .btn{
+  min-width:128px!important;
+  justify-content:center!important;
+  font-size:14px!important;
+  padding:10px 16px!important;
+  box-shadow:0 5px 0 rgba(80,45,10,.55),0 8px 18px rgba(0,0,0,.22)!important;
+}
+@media(max-width:720px){
+  #game .game-controls{
+    position:static!important;
+    width:min(520px,100%)!important;
+    margin:10px auto 0!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<button class="help-fab" onclick="G.showHowTo()" title="How to Play">?</button>
+<main class="app">
+  <section id="cover" class="screen active">
+    <div class="card cover">
+      <div>
+        <h1 class="title">Rainbow Snake<br>Math Quest</h1>
+        <p class="subtitle">Enter a magical Math Orchard where every apple hides a number puzzle. Help the rainbow snake solve equations, grow stronger, and complete its quest. Be careful — you only have 3 lives!</p>
+        <div class="btnrow">
+          <button class="btn gold" onclick="G.showStory()">🍎 Start Story</button>
+          <button class="btn green" id="musicBtn" onclick="G.toggleMusic()">🎵 Music: Off</button>
+          <button class="btn peach" id="sfxBtn" onclick="G.toggleSfx()">🔊 SFX: On</button>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="mini" id="mini"></div>
+        <h3>Game Concept</h3>
+        <p>A young rainbow snake wakes up in a glowing orchard. Each apple carries a secret number, and only the correct answer helps the snake grow. You have 3 lives, so think first, then move carefully.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="card" style="padding:clamp(14px,3vw,26px)">
+      <div class="topbar">
+        <div class="chip"><label>⭐ Score</label><div class="v" id="score">0</div></div>
+        <div class="chip"><label>🧩 Puzzle</label><div class="v" id="puzzleNo">1</div></div>
+        <div class="chip"><label>🚩 Level</label><div class="v" id="level">1</div></div>
+        <div class="chip"><label id="timeLabel">⏱️ Time</label><div class="v" id="time">0s</div></div>
+        <div class="chip"><label>❤️ Lives</label><div class="v" id="lives">3</div></div>
+        <div class="question">
+          <small>Target Equation</small>
+          <div class="eq" id="equation">3 × 7 = ?</div>
+          <div class="feedback" id="feedback">Eat the apple with the correct answer.</div>
+        </div>
+      </div>
+      <div class="play">
+        <div class="game-stage">
+          <div class="canvaswrap"><canvas id="gc" width="620" height="620"></canvas></div>
+          <div class="game-status" id="status">Read the equation. Move to the correct apple only.</div>
+          <div class="dpad">
+            <div></div><div class="dp" data-d="UP">▲</div><div></div>
+            <div class="dp" data-d="LEFT">◀</div><div></div><div class="dp" data-d="RIGHT">▶</div>
+            <div></div><div class="dp" data-d="DOWN">▼</div><div></div>
+          </div>
+          <div class="game-controls">
+            <button class="btn green" id="pauseBtn" onclick="G.pause()">⏸️ Pause</button>
+            <button class="btn peach" onclick="G.restart()">🔁 Restart</button>
+            <button class="btn peach" onclick="G.goCover()">🏠 Cover</button>
+          </div>
+          <div class="tips">Arrow Keys / WASD · Space = Pause · Level 2: solve before the 15-second countdown ends!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="endwrap">
+      <div class="card endcard">
+        <h1 id="endTitle">You Win!</h1>
+        <p id="endMsg">You completed the math quest.</p>
+        <div class="final" id="finalScore">Score: 0</div>
+        <div class="statrow">
+          <div class="stat" id="endTime">⏱️ 0s</div>
+          <div class="stat" id="endLevel">📍 Level 1</div>
+          <div class="stat" id="endPuzzle">🧩 Puzzle 1</div>
+          <div class="stat" id="endLives">❤️ Lives 3</div>
+        </div>
+        <div class="box" id="endReflect">Math Skill: —</div>
+        <div class="btnrow" style="justify-content:center;margin-top:18px">
+          <button class="btn gold" onclick="G.restart()">🔁 Play Again</button>
+          <button class="btn peach" onclick="G.goCover()">🏠 Cover</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<div class="overlay hidden" id="storyOverlay">
+  <div class="story-modal">
+    <div class="story-world">
+      <div class="story-sun"></div>
+      <div class="story-cloud"></div>
+      <div class="story-tree tree1"></div>
+      <div class="story-tree tree2"></div>
+      <div class="story-apple a1">8</div>
+      <div class="story-apple a2">12</div>
+      <div class="story-apple a3">15</div>
+      <div class="story-snake">
+        <div class="story-seg"><div class="story-eye"></div></div>
+        <div class="story-seg"></div><div class="story-seg"></div><div class="story-seg"></div>
+      </div>
+    </div>
+    <div class="story-copy">
+      <h2 id="storyTitle">The Math Orchard Awakes</h2>
+      <p id="storyText">In a magical Math Orchard, every apple carries a secret number.</p>
+    </div>
+    <div class="story-progress" id="storyProgress"></div>
+    <div class="story-actions">
+      <button class="btn gold" id="storyNextBtn" onclick="G.nextStory()">Next</button>
+      <button class="btn peach" onclick="G.skipStory()">Skip Story</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="voiceOverlay">
+  <div class="modal">
+    <h2 id="voiceTitle">Level 1</h2>
+    <div class="bars" id="bars"></div>
+    <p id="voiceText">Solve the equation and eat the correct apple.</p>
+    <button class="btn gold" onclick="G.dismissVoice()">▶️ Begin</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="howOverlay">
+  <div class="modal how-modal">
+    <button class="close-x" onclick="G.confirmHowTo()" title="Close">×</button>
+    <h2>How to Play</h2>
+    <div class="mini-equation">3 × 7 = ?</div>
+    <div class="apple-row">🍎 18&nbsp;&nbsp;🍎 21&nbsp;&nbsp;🍎 24</div>
+    <div class="how-list detailed">
+      <div class="how-step">🎮 <span><b>Move the snake:</b> Use Arrow Keys, WASD, or the touch controls on mobile.<small>Spacebar pauses or resumes the game.</small></span></div>
+      <div class="how-step">🧠 <span><b>Think first:</b> Read the target equation at the top of the screen before moving toward an apple.<small>The apple numbers are answer choices, not decorations.</small></span></div>
+      <div class="how-step">🍎 <span><b>Choose the correct apple:</b> Guide the snake to the apple that matches the equation answer.<small>Correct apple = +1 score and a new puzzle.</small></span></div>
+      <div class="how-step">❤️ <span><b>Lives system:</b> You have 3 chances to finish the quest.<small>A wrong apple, wall, snake body, Level 2 rock, or Level 2 timeout costs 1 life.</small></span></div>
+      <div class="how-step">❌ <span><b>Avoid mistakes:</b> When all lives are gone, the quest ends.<small>Use Restart to try again without refreshing the browser.</small></span></div>
+      <div class="how-step">🌱 <span><b>Level 1 · Number Orchard:</b> Solve 5 addition/subtraction puzzles in a safer orchard.<small>This level teaches the core rule: calculate, then move carefully.</small></span></div>
+      <div class="how-step">⚡ <span><b>Level 2 · Countdown Trail:</b> Solve 5 multiplication/division puzzles with rocks and a 15-second countdown for each question.<small>This changes the experience from careful practice into faster decision-making under pressure.</small></span></div>
+      <div class="how-step">🏆 <span><b>Win condition:</b> Complete both levels and solve all 10 puzzles.<small>The final screen shows score, time, level, and performance feedback.</small></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Optional student-recorded voice files. Put them in the same folder if you have them. -->
+<!-- Record your opening story narration as story.mp3 and place it in the same folder. -->
+<audio id="voiceStory" src="story.mp3" preload="auto"></audio>
+<audio id="voiceLevel1" src="level1.mp3" preload="auto"></audio>
+<audio id="voiceLevel2" src="level2.mp3" preload="auto"></audio>
+<audio id="voiceCorrect" src="eat.mp3" preload="auto"></audio>
+
+<script>
+const G=(()=>{
+  const BS=20,CS=31,canvas=document.getElementById('gc'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+  const scr={cover:$('cover'),game:$('game'),end:$('end')};
+  const voice={story:$('voiceStory'),level1:$('voiceLevel1'),level2:$('voiceLevel2'),correct:$('voiceCorrect')};
+  let snake,dir,nextDir,apples,rocks,question,score,level,lives,puzzleInLevel,totalPuzzle,seconds,questionSeconds,active,paused,raf,timer,lastTick,speed,overlayDone=null;
+  const LEVEL2_QUESTION_LIMIT=15;
+  let musicOn=false,sfxOn=true,audioCtx=null,bgmTid=null,bgm=[],storyStep=0;
+  const OPP={UP:'DOWN',DOWN:'UP',LEFT:'RIGHT',RIGHT:'LEFT'};
+  const KEY={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',w:'UP',a:'LEFT',s:'DOWN',d:'RIGHT',W:'UP',A:'LEFT',S:'DOWN',D:'RIGHT'};
+
+  function show(name){Object.values(scr).forEach(s=>s.classList.remove('active'));scr[name].classList.add('active')}
+  function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+  function ac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+  function tone(f,d,type='sine',vol=.06,delay=0){if(!sfxOn)return;const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+delay);g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+.01);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+d)}
+  function sfx(type){if(type==='correct'){tone(660,.08);tone(880,.1,'sine',.055,.06)}if(type==='wrong'){tone(190,.2,'sawtooth',.07);tone(120,.25,'sawtooth',.06,.1)}if(type==='level'){[520,700,920].forEach((f,i)=>tone(f,.11,'triangle',.06,i*.09))}if(type==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.07,i*.12))}}
+  function startBGM(){if(!musicOn)return;stopBGM();const c=ac(),g=c.createGain();g.gain.value=.028;g.connect(c.destination);[262,330,392,523,392,330,294,262].forEach((f,i)=>{const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(g);o.start(c.currentTime+i*.42);o.stop(c.currentTime+(i+.85)*.42);bgm.push(o)});bgmTid=setTimeout(startBGM,8*.42*1000)}
+  function stopBGM(){clearTimeout(bgmTid);bgm.forEach(o=>{try{o.stop()}catch(e){}});bgm=[]}
+  function playVoice(a){try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+
+  function buildBars(){const b=$('bars');b.innerHTML='';for(let i=0;i<12;i++){const x=document.createElement('div');x.className='bar';x.style.animationDelay=(i*.03)+'s';b.appendChild(x)}}
+  function showVoice(lv,done){active=false;paused=true;stopTimer();cancelAnimationFrame(raf);overlayDone=done;buildBars();$('voiceTitle').textContent=lv===1?'Level 1 · Number Orchard':'Level 2 · Times Table Trail';$('voiceText').textContent=lv===1?'Welcome to the Number Orchard. Help the rainbow snake grow by solving addition and subtraction puzzles. You have 3 lives, so choose wisely.':'The deeper trail is more dangerous. Rocks appear, the puzzles become multiplication and division, and each question has a 15-second countdown. Think carefully, move quickly, and protect your remaining lives.';$('voiceOverlay').classList.remove('hidden');playVoice(lv===1?voice.level1:voice.level2)}
+  function dismissVoice(){Object.values(voice).forEach(a=>{try{a.pause();a.currentTime=0}catch(e){}});$('voiceOverlay').classList.add('hidden');if(overlayDone){overlayDone();overlayDone=null}}
+
+
+  const storySlides=[
+    {title:'The Math Orchard Awakes',text:'In a magical Math Orchard, every apple carries a secret number.'},
+    {title:'A Little Snake Begins',text:'A young rainbow snake wants to grow stronger, but it can only grow by choosing the correct answer.'},
+    {title:'Think First, Move Carefully',text:'Solve the equation, guide the snake, and eat the apple that matches the answer. You only have 3 lives.'},
+    {title:'The Quest Gets Faster',text:'In Level 2, rocks appear and each puzzle has a countdown. The snake must think and move quickly.'}
+  ];
+  function renderStory(){
+    const slide=storySlides[storyStep];
+    $('storyTitle').textContent=slide.title;
+    $('storyText').textContent=slide.text;
+    const p=$('storyProgress');p.innerHTML='';
+    storySlides.forEach((_,i)=>{const d=document.createElement('div');d.className='story-dot'+(i===storyStep?' active':'');p.appendChild(d)});
+    $('storyNextBtn').textContent=storyStep===storySlides.length-1?'Begin Quest':'Next';
+  }
+  function showStory(){
+    storyStep=0;
+    renderStory();
+    $('storyOverlay').classList.remove('hidden');
+    tone(740,.08);tone(880,.1,'triangle',.05,.08);
+    playVoice(voice.story);
+  }
+  function nextStory(){
+    storyStep++;
+    if(storyStep>=storySlides.length){skipStory();return}
+    renderStory();tone(820,.05,'triangle',.04);
+  }
+  function skipStory(){
+    try{voice.story.pause();voice.story.currentTime=0}catch(e){}
+    $('storyOverlay').classList.add('hidden');
+    start();
+  }
+
+  function showHowTo(){
+    $('howOverlay').classList.remove('hidden');
+    tone(820,.07);
+  }
+  function confirmHowTo(){
+    $('howOverlay').classList.add('hidden');
+  }
+  function start(){score=0;level=1;lives=3;puzzleInLevel=0;totalPuzzle=1;seconds=0;questionSeconds=0;show('game');getReady(1)}
+  function getReady(lv){showVoice(lv,()=>setupLevel(lv))}
+  function setupLevel(lv){level=lv;puzzleInLevel=0;snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir=nextDir='RIGHT';rocks=lv===2?[{x:5,y:5},{x:6,y:5},{x:14,y:7},{x:14,y:8},{x:5,y:14},{x:6,y:14},{x:15,y:15},{x:11,y:4},{x:3,y:11},{x:16,y:12}]:[];speed=lv===1?360:320;active=true;paused=false;lastTick=0;questionSeconds=0;makeQuestion();spawnApples();updateUI();draw();startTimer();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(musicOn)startBGM();sfx('level')}
+  function restart(){stopTimer();cancelAnimationFrame(raf);stopBGM();active=false;paused=false;start()}
+  function goCover(){stopTimer();cancelAnimationFrame(raf);stopBGM();active=false;paused=false;show('cover')}
+  function pause(){if(!active)return;paused=!paused;$('pauseBtn').textContent=paused?'▶️ Resume':'⏸️ Pause';$('status').classList.remove('good','bad');$('status').textContent=paused?'⏸️ Paused. Press Space or Resume.':'Game on. Solve before you move.';if(!paused)lastTick=0;draw()}
+  function startTimer(){stopTimer();timer=setInterval(()=>{if(active&&!paused){seconds++;if(level===2){questionSeconds++;if(questionSeconds>=LEVEL2_QUESTION_LIMIT){loseLife("Time's up! The 15-second countdown reached zero.");return}}updateUI(true)}},1000)}
+  function stopTimer(){clearInterval(timer)}
+
+  function makeQuestion(){let a,b,op,answer,text;if(level===1){a=rand(2,18);b=rand(1,12);op=Math.random()<.55?'+':'−';if(op==='−'&&b>a){const t=a;a=b;b=t}answer=op==='+'?a+b:a-b;text=`${a} ${op} ${b} = ?`}else{op=Math.random()<.62?'×':'÷';if(op==='×'){a=rand(2,9);b=rand(2,9);answer=a*b;text=`${a} × ${b} = ?`}else{b=rand(2,9);answer=rand(2,9);a=b*answer;text=`${a} ÷ ${b} = ?`}}question={a,b,op,answer,text}}
+  function wrongAnswers(answer){const set=new Set([answer]);while(set.size<3){let offset=rand(-10,10);if(level===1)offset=rand(-5,5);if(offset===0)continue;const v=answer+offset;if(v>=0&&v<=99)set.add(v)}return [...set].sort(()=>Math.random()-.5)}
+  function occupied(){return new Set([...snake,...rocks].map(p=>p.x+','+p.y))}
+  function spawnApples(){const vals=wrongAnswers(question.answer);const occ=occupied();apples=[];for(const v of vals){let p;do{p={x:rand(1,BS-2),y:rand(1,BS-2)}}while(occ.has(p.x+','+p.y)||apples.some(a=>a.x===p.x&&a.y===p.y));apples.push({...p,value:v,correct:v===question.answer})}}
+
+  function loop(ts){if(!active)return;raf=requestAnimationFrame(loop);if(paused){draw();return}if(!lastTick)lastTick=ts;if(ts-lastTick<speed){draw();return}lastTick=ts;tick()}
+  function tick(){dir=nextDir;const h={...snake[0]};if(dir==='RIGHT')h.x++;if(dir==='LEFT')h.x--;if(dir==='UP')h.y--;if(dir==='DOWN')h.y++;if(hit(h)){loseLife('You hit a wall, your body, or a rock.');return}const apple=apples.find(a=>a.x===h.x&&a.y===h.y);snake.unshift(h);if(apple){if(!apple.correct){loseLife(`Wrong apple! ${question.text.replace('?','')} ${question.answer}. You chose ${apple.value}.`);return}score++;puzzleInLevel++;totalPuzzle++;playVoice(voice.correct);sfx('correct');toast('✅ Correct!');$('status').classList.add('good');$('status').textContent=`✅ Correct! ${question.text.replace('?','')} ${question.answer}. Next puzzle...`;if(level===1&&puzzleInLevel>=5){updateUI();draw();setTimeout(()=>getReady(2),500);return}if(level===2&&puzzleInLevel>=5){end(true,'You solved all math puzzles and completed the quest!');return}questionSeconds=0;makeQuestion();spawnApples()}else{snake.pop()}updateUI();draw()}
+  function hit(h){if(h.x<0||h.x>=BS||h.y<0||h.y>=BS)return true;if(snake.some(s=>s.x===h.x&&s.y===h.y))return true;if(rocks.some(r=>r.x===h.x&&r.y===h.y))return true;return false}
+  function resetSnakePosition(){snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir=nextDir='RIGHT';lastTick=0}
+  function loseLife(msg){lives--;sfx('wrong');toast(`❤️ Lives left: ${Math.max(0,lives)}`);if(lives<=0){end(false,`${msg} No lives left. Try again.`);return}resetSnakePosition();questionSeconds=0;updateUI();const st=$('status');st.classList.add('bad');st.textContent=`❌ ${msg} Lives left: ${lives}. The snake returns to the start.`;draw()}
+  function end(won,msg){active=false;paused=false;stopTimer();cancelAnimationFrame(raf);stopBGM();won?sfx('win'):sfx('wrong');$('endTitle').textContent=won?'🎉 You Win!':'💥 Try Again';$('endMsg').textContent=msg;$('finalScore').textContent=`Score: ${score}`;$('endTime').textContent=`⏱️ ${seconds}s`;$('endLevel').textContent=`📍 Level ${level}`;$('endPuzzle').textContent=`🧩 Puzzle ${Math.max(1,totalPuzzle)}`;$('endLives').textContent=`❤️ Lives ${Math.max(0,lives)}`;$('endReflect').textContent=won?'Quest Complete: You helped the rainbow snake finish the Math Orchard and beat the Level 2 countdown challenge.':'Quest Paused: The snake got lost in the orchard. Read the equation carefully, watch the 15-second countdown in Level 2, and guide it wisely next time.';show('end')}
+
+  function updateUI(keepStatus=false){$('score').textContent=score;$('puzzleNo').textContent=puzzleInLevel+1;$('level').textContent=level;if($('timeLabel'))$('timeLabel').textContent=level===2?'⚡ Countdown':'⏱️ Time';$('time').textContent=level===2?Math.max(0,LEVEL2_QUESTION_LIMIT-questionSeconds)+'s':seconds+'s';$('lives').textContent=lives;$('equation').textContent=question.text;$('feedback').textContent=level===1?'Level 1: addition/subtraction practice':'Level 2: 15-second multiplication/division';if(!keepStatus){const st=$('status');st.classList.remove('good','bad');st.textContent=level===2?`⚡ 15-second countdown: choose ${question.answer} before time runs out.`:`Choose the apple that equals ${question.answer}.`;}}
+
+  function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);drawBg();drawRocks();drawApples();drawSnake();if(paused&&active)drawOverlay('⏸ PAUSED','Press Space or Resume')}
+  function drawBg(){for(let x=0;x<BS;x++)for(let y=0;y<BS;y++){ctx.fillStyle=level===1?((x+y)%2?'#96cc98':'#a8d8aa'):((x+y)%2?'#6ea86e':'#5c8f5c');ctx.fillRect(x*CS,y*CS,CS-.5,CS-.5);ctx.fillStyle=level===1?'rgba(255,255,255,.14)':'rgba(255,255,255,.08)';ctx.fillRect(x*CS+3,y*CS+3,3,3)}}
+  function drawRocks(){rocks.forEach(r=>{const x=r.x*CS,y=r.y*CS;ctx.fillStyle='#ffd84d';round(x+2,y+2,CS-4,CS-4,5);ctx.fill();ctx.fillStyle='rgba(90,50,10,.28)';ctx.fillRect(x+7,y+7,5,5);ctx.fillRect(x+14,y+13,4,4)})}
+  function drawApples(){
+    apples.forEach(a=>{
+      const x=a.x*CS,y=a.y*CS,c=CS/2;
+      ctx.save();
+      const bounce=1+Math.sin(Date.now()/220 + a.x)*0.04;
+      ctx.translate(x+c,y+c);ctx.scale(bounce,bounce);ctx.translate(-c,-c);
+      ctx.shadowBlur=16;ctx.shadowColor='rgba(255,92,138,.75)';
+      const grd=ctx.createRadialGradient(c-5,c-7,3,c,c,c+1);
+      grd.addColorStop(0,'#ffb0c5');grd.addColorStop(.55,'#ff4f82');grd.addColorStop(1,'#d81b4f');
+      ctx.fillStyle=grd;
+      ctx.beginPath();ctx.arc(c,c,c-1,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+      // leaf
+      ctx.fillStyle='#2e9c20';ctx.beginPath();ctx.moveTo(c+3,1);ctx.lineTo(c+13,7);ctx.lineTo(c+4,10);ctx.fill();
+      // clear white number badge so digits never get hidden by the apple shape
+      ctx.fillStyle='rgba(255,255,245,.94)';ctx.beginPath();ctx.arc(c,c+1,c-7,0,Math.PI*2);ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle='rgba(120,35,35,.32)';ctx.stroke();
+      ctx.font='900 18px Nunito';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.lineWidth=3;ctx.strokeStyle='rgba(90,20,20,.25)';ctx.strokeText(String(a.value),c,c+2);
+      ctx.fillStyle='#8a1d34';ctx.fillText(String(a.value),c,c+2);
+      ctx.restore();
+    })
+  }
+  function drawSnake(){snake.forEach((s,i)=>{const x=s.x*CS,y=s.y*CS,h=(i*22)%360,g=ctx.createLinearGradient(x,y,x+CS,y+CS);g.addColorStop(0,`hsl(${h},78%,62%)`);g.addColorStop(1,`hsl(${h+25},60%,38%)`);ctx.fillStyle=g;round(x+1,y+1,CS-2,CS-2,7);ctx.fill();if(i===0){ctx.fillStyle='white';ctx.beginPath();ctx.arc(x+17,y+8,4,0,Math.PI*2);ctx.arc(x+8,y+8,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1a0d06';ctx.beginPath();ctx.arc(x+17,y+8,1.8,0,Math.PI*2);ctx.arc(x+8,y+8,1.8,0,Math.PI*2);ctx.fill()}})}
+  function drawOverlay(a,b){ctx.fillStyle='rgba(4,14,6,.82)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.font='bold 38px Fredoka One';ctx.textAlign='center';ctx.fillText(a,canvas.width/2,canvas.height/2-20);ctx.font='bold 16px Nunito';ctx.fillStyle='#cbd5e1';ctx.fillText(b,canvas.width/2,canvas.height/2+18);ctx.textAlign='left'}
+  function round(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),900)}
+
+  document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();pause();return}if(!active||paused)return;const nd=KEY[e.key];if(!nd)return;e.preventDefault();if(nd!==OPP[dir])nextDir=nd});
+  document.querySelectorAll('.dp').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||paused)return;const nd=b.dataset.d;if(nd!==OPP[dir])nextDir=nd;tone(760,.05)}));
+  let sx,sy;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});canvas.addEventListener('touchend',e=>{if(!active||paused)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<12&&Math.abs(dy)<12)return;const nd=Math.abs(dx)>Math.abs(dy)?dx>0?'RIGHT':'LEFT':dy>0?'DOWN':'UP';if(nd!==OPP[dir])nextDir=nd},{passive:true});
+  function toggleMusic(){musicOn=!musicOn;if(musicOn)startBGM();else stopBGM();$('musicBtn').textContent=musicOn?'🎵 Music: On':'🎵 Music: Off'}
+  function toggleSfx(){sfxOn=!sfxOn;$('sfxBtn').textContent=sfxOn?'🔊 SFX: On':'🔇 SFX: Off'}
+  function buildMini(){const m=$('mini');for(let i=0;i<100;i++){const c=document.createElement('div');c.className='cell';if([44,45,46,47].includes(i))c.classList.add('snake');if([28,63,71].includes(i))c.classList.add('apple');if([75,76,84].includes(i))c.classList.add('rock');m.appendChild(c)}}
+  function buildBg(){const b=$('bg');for(let i=0;i<50;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*4+'s';b.appendChild(s)}for(let i=0;i<10;i++){const d=document.createElement('div');d.className='dot';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.setProperty('--x',(-80+Math.random()*160)+'px');d.style.setProperty('--y',(-80+Math.random()*160)+'px');d.style.animationDelay=Math.random()*4+'s';b.appendChild(d)}}
+  buildMini();buildBg();snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir=nextDir='RIGHT';rocks=[];apples=[];question={text:'3 × 7 = ?',answer:21};draw();
+  return{start,showStory,nextStory,skipStory,showHowTo,confirmHowTo,restart,goCover,pause,toggleMusic,toggleSfx,dismissVoice};
+})();
+</script>
+</body>
+</html>
